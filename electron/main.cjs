@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
+const { loginMicrosoft } = require('./msa.cjs');
 
 const isDev = !app.isPackaged;
 
@@ -37,6 +38,9 @@ function createWindow() {
   }
 
   win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://login.live.com') || url.startsWith('https://login.microsoftonline.com')) {
+      return { action: 'deny' };
+    }
     shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -70,5 +74,16 @@ ipcMain.handle('win:isMaximized', (e) => {
 ipcMain.on('open-external', (_e, url) => {
   if (typeof url === 'string' && /^https?:\/\//.test(url)) {
     shell.openExternal(url);
+  }
+});
+
+ipcMain.handle('auth:microsoft', async (e) => {
+  const parent = BrowserWindow.fromWebContents(e.sender);
+  try {
+    const profile = await loginMicrosoft(parent);
+    return { ok: true, name: profile.name, uuid: profile.uuid };
+  } catch (err) {
+    const code = err && err.message ? err.message : 'UNKNOWN';
+    return { ok: false, error: code };
   }
 });

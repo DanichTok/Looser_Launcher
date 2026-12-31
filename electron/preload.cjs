@@ -10,4 +10,5 @@ contextBridge.exposeInMainWorld('looser', {
     ipcRenderer.on('win:maximize-change', (_e, v) => cb(!!v));
   },
   openExternal: (url) => ipcRenderer.send('open-external', url),
+  loginMicrosoft: () => ipcRenderer.invoke('auth:microsoft'),
 });

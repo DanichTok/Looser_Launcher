@@ -1412,7 +1412,7 @@ html[data-theme='oled'] {
 .acc-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 52;
+  z-index: 200;
   background: rgba(0, 0, 0, 0.45);
   border: none;
   cursor: default;
@@ -1427,7 +1427,7 @@ html[data-theme='oled'] {
   border: 1px solid var(--line-2);
   border-radius: 18px;
   box-shadow: var(--shadow);
-  z-index: 55;
+  z-index: 210;
   padding: 14px;
   animation: rise 0.18s ease;
 }

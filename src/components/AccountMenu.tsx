@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useStore } from '../store';
 import { NICK_RE, offlineUuid } from '../api/uuid';
-import { MS_AUTH_URL, openMicrosoftWindow } from '../api/microsoft';
 import { PlayerHead } from './PlayerHead';
 
 type View = 'home' | 'offline' | 'microsoft';
@@ -36,15 +36,14 @@ export function AccountMenu() {
   const [nick, setNick] = useState('');
   const [err, setErr] = useState('');
   const [msError, setMsError] = useState('');
-  const popupRef = useRef<Window | null>(null);
-  const pollRef = useRef<number | null>(null);
+  const [msBusy, setMsBusy] = useState(false);
 
   useEffect(() => {
     if (!accountOpen) {
       setView('home');
       setErr('');
       setMsError('');
-      stopPoll();
+      setMsBusy(false);
     }
   }, [accountOpen]);
 
@@ -56,76 +55,78 @@ export function AccountMenu() {
     return () => window.removeEventListener('keydown', onKey);
   }, [closeAccount]);
 
-  const stopPoll = () => {
-    if (pollRef.current) {
-      window.clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
+  const msText = (code: string) => {
+    const map: Record<string, string> = {
+      CANCELLED: t('msCancelled'),
+      NO_XBOX: t('msNoXbox'),
+      CHILD: t('msChild'),
+      NO_MINECRAFT: t('msNoMinecraft'),
+      MSA_TOKEN: t('msTokenFail'),
+      XBL: t('msTokenFail'),
+      XSTS: t('msTokenFail'),
+      MC_TOKEN: t('msTokenFail'),
+    };
+    return map[code] || t('msTokenFail');
   };
 
-  const startMicrosoft = () => {
+  const startMicrosoft = async () => {
     setMsError('');
     setView('microsoft');
-    if (window.looser?.isElectron) {
-      window.looser.openExternal(MS_AUTH_URL);
+    if (!window.looser?.loginMicrosoft) {
+      setMsError(t('msDesktopOnly'));
       return;
     }
-    const w = openMicrosoftWindow();
-    popupRef.current = w;
-    if (!w) {
-      setMsError(t('msPopupBlocked'));
-      return;
-    }
-    stopPoll();
-    pollRef.current = window.setInterval(() => {
-      const pop = popupRef.current;
-      if (!pop || pop.closed) {
-        stopPoll();
-        setMsError(t('msNoProfile'));
+    setMsBusy(true);
+    try {
+      const res = await window.looser.loginMicrosoft();
+      if (!res.ok || !res.name || !res.uuid) {
+        setMsError(msText(res.error || 'UNKNOWN'));
+        return;
       }
-    }, 600);
+      addAccount({ type: 'microsoft', username: res.name, uuid: res.uuid });
+      toast(t('toastAccount'), 'ok');
+      closeAccount();
+    } catch {
+      setMsError(t('msTokenFail'));
+    } finally {
+      setMsBusy(false);
+    }
   };
 
-  const submitOffline = async () => {
+  const submitOffline = async (e?: FormEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     const n = nick.trim();
     if (!NICK_RE.test(n)) {
       setErr(t('nickInvalid'));
       return;
     }
     setErr('');
-    const uuid = await offlineUuid(n);
-    addAccount({ type: 'offline', username: n, uuid });
-    toast(t('toastAccount'), 'ok');
-    setNick('');
-    setView('home');
-    closeAccount();
+    try {
+      const uuid = await offlineUuid(n);
+      addAccount({ type: 'offline', username: n, uuid });
+      toast(t('toastAccount'), 'ok');
+      setNick('');
+      setView('home');
+      closeAccount();
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : t('nickInvalid'));
+    }
   };
 
   const previewNick = NICK_RE.test(nick.trim()) ? nick.trim() : null;
 
-  return (
-    <div className="account-wrap sidebar-acc">
-      <button
-        type="button"
-        className="side-face-btn"
-        onClick={() => (accountOpen ? closeAccount() : openAccount())}
-        title={activeAccount?.username ?? t('notSignedIn')}
-      >
-        <PlayerHead username={activeAccount?.username ?? null} size={40} />
-        {activeAccount && (
-          <span className="grow">
-            <span className="side-foot-name">{activeAccount.username}</span>
-            <span className="side-foot-sub">
-              {activeAccount.type === 'microsoft' ? t('licensed') : t('offlineBadge')}
-            </span>
-          </span>
-        )}
-      </button>
-
-      {accountOpen && (
+  const pop = accountOpen
+    ? createPortal(
         <>
           <button type="button" className="acc-backdrop" aria-label={t('close')} onClick={closeAccount} />
-          <div className="account-pop dock-left" role="dialog" aria-label={t('account')}>
+          <div
+            className="account-pop dock-left"
+            role="dialog"
+            aria-label={t('account')}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             {view === 'home' && (
               <>
                 <div className="acc-current">
@@ -158,8 +159,8 @@ export function AccountMenu() {
                         </span>
                         <span
                           className="acc-x"
-                          onClick={(e) => {
-                            e.stopPropagation();
+                          onClick={(ev) => {
+                            ev.stopPropagation();
                             if (!confirm(t('confirmDelete'))) return;
                             removeAccount(a.id);
                             toast(t('toastDeleted'));
@@ -187,7 +188,7 @@ export function AccountMenu() {
             )}
 
             {view === 'offline' && (
-              <>
+              <form onSubmit={submitOffline}>
                 <button type="button" className="acc-back" onClick={() => setView('home')}>
                   ← {t('back')}
                 </button>
@@ -206,14 +207,13 @@ export function AccountMenu() {
                     maxLength={16}
                     placeholder="Steve"
                     onChange={(e) => setNick(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && submitOffline()}
                   />
                   {err && <span className="err">{err}</span>}
                 </div>
-                <button type="button" className="btn primary block" onClick={submitOffline} style={{ marginTop: 12 }}>
+                <button type="submit" className="btn primary block" style={{ marginTop: 12 }}>
                   {t('enter')}
                 </button>
-              </>
+              </form>
             )}
 
             {view === 'microsoft' && (
@@ -222,29 +222,52 @@ export function AccountMenu() {
                   type="button"
                   className="acc-back"
                   onClick={() => {
-                    stopPoll();
                     setView('home');
+                    setMsBusy(false);
                   }}
                 >
                   ← {t('back')}
                 </button>
                 <div className="acc-preview">
-                  <div className="ms-spin" />
-                  <h4>{t('msWaiting')}</h4>
-                  <p className="note">{t('msWaitingHint')}</p>
+                  {msBusy && <div className="ms-spin" />}
+                  <h4>{msBusy ? t('msWaiting') : t('microsoft')}</h4>
+                  <p className="note">{msBusy ? t('msWaitingHint') : t('msBrowserHint')}</p>
                 </div>
-                {msError && <p className="err" style={{ margin: '8px 0' }}>{msError}</p>}
-                <button type="button" className="btn primary block" onClick={startMicrosoft}>
-                  {t('msOpenAgain')}
+                {msError && (
+                  <p className="err" style={{ margin: '8px 0' }}>
+                    {msError}
+                  </p>
+                )}
+                <button type="button" className="btn primary block" onClick={startMicrosoft} disabled={msBusy}>
+                  {msBusy ? t('msWaiting') : t('msOpenAgain')}
                 </button>
-                <a className="btn ghost block" href={MS_AUTH_URL} target="_blank" rel="noreferrer" style={{ marginTop: 8 }}>
-                  Microsoft.com
-                </a>
               </>
             )}
           </div>
-        </>
-      )}
+        </>,
+        document.body,
+      )
+    : null;
+
+  return (
+    <div className="account-wrap sidebar-acc">
+      <button
+        type="button"
+        className="side-face-btn"
+        onClick={() => (accountOpen ? closeAccount() : openAccount())}
+        title={activeAccount?.username ?? t('notSignedIn')}
+      >
+        <PlayerHead username={activeAccount?.username ?? null} size={40} />
+        {activeAccount && (
+          <span className="grow">
+            <span className="side-foot-name">{activeAccount.username}</span>
+            <span className="side-foot-sub">
+              {activeAccount.type === 'microsoft' ? t('licensed') : t('offlineBadge')}
+            </span>
+          </span>
+        )}
+      </button>
+      {pop}
     </div>
   );
 }

@@ -1,5 +1,12 @@
 /// <reference types="vite/client" />
 
+interface MsLoginResult {
+  ok: boolean;
+  name?: string;
+  uuid?: string;
+  error?: string;
+}
+
 interface LooserDesktop {
   isElectron: boolean;
   minimize: () => void;
@@ -8,6 +15,7 @@ interface LooserDesktop {
   isMaximized: () => Promise<boolean>;
   onMaximizeChange: (cb: (maxed: boolean) => void) => void;
   openExternal: (url: string) => void;
+  loginMicrosoft: () => Promise<MsLoginResult>;
 }
 
 interface Window {
