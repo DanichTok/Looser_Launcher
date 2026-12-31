@@ -36,7 +36,10 @@ export interface Instance {
   lastPlayed?: number;
   playTimeMin: number;
   ramMb?: number;
+  iconHue?: number;
 }
+
+export type ThemeId = 'dark' | 'light' | 'oled' | 'system';
 
 export interface AppSettings {
   ramMb: number;
@@ -49,6 +52,44 @@ export interface AppSettings {
   height: number;
   jvmArgs: string;
   curseforgeKey: string;
+  theme: ThemeId;
+  syncTheme: boolean;
+  advancedRendering: boolean;
+  systemWindowFrame: boolean;
+  showQuickplay: boolean;
+  showFilesTab: boolean;
+  showScreenshotsTab: boolean;
+  showScreenshotsSidebar: boolean;
+  showSkinSelector: boolean;
+  quickInstances: number;
+  showJumpIn: boolean;
+  refocusOnClose: boolean;
+  hideRightSidebar: boolean;
+  compactMode: boolean;
+  showPlayTime: boolean;
+  hideNametag: boolean;
+  warnUnknownPacks: boolean;
+  skipWarnings: boolean;
+  discordRpc: boolean;
+  telemetry: boolean;
+  installId: string;
+  java25: string;
+  java21: string;
+  java17: string;
+  java8: string;
+  envVars: string;
+  preLaunchHook: string;
+  wrapperHook: string;
+  postExitHook: string;
+  syncGameSettings: boolean;
+  syncServers: boolean;
+  syncResourcePacks: boolean;
+  syncCommands: boolean;
+  syncHotbars: boolean;
+  keepUnusedGb: number;
+  maxDownloads: number;
+  maxWrites: number;
+  sandbox: boolean;
 }
 
 export interface Toast {

@@ -24,6 +24,12 @@ function createWindow() {
 
   win.once('ready-to-show', () => win.show());
 
+  const sendMax = () => {
+    win.webContents.send('win:maximize-change', win.isMaximized());
+  };
+  win.on('maximize', sendMax);
+  win.on('unmaximize', sendMax);
+
   if (isDev) {
     win.loadURL(process.env.VITE_DEV_SERVER_URL || 'http://127.0.0.1:5173');
   } else {
@@ -55,6 +61,10 @@ ipcMain.on('win:maximize', (e) => {
 
 ipcMain.on('win:close', (e) => {
   BrowserWindow.fromWebContents(e.sender)?.close();
+});
+
+ipcMain.handle('win:isMaximized', (e) => {
+  return BrowserWindow.fromWebContents(e.sender)?.isMaximized() ?? false;
 });
 
 ipcMain.on('open-external', (_e, url) => {

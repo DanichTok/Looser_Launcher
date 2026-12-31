@@ -6,6 +6,12 @@ export interface McVersion {
 }
 
 export const MC_VERSIONS: McVersion[] = [
+  { id: '26.4.1', type: 'release' },
+  { id: '26.1.1', type: 'release' },
+  { id: '1.21.11', type: 'release' },
+  { id: '1.21.10', type: 'release' },
+  { id: '1.21.8', type: 'release' },
+  { id: '1.21.5', type: 'release' },
   { id: '1.21.4', type: 'release' },
   { id: '1.21.3', type: 'release' },
   { id: '1.21.1', type: 'release' },
@@ -18,6 +24,9 @@ export const MC_VERSIONS: McVersion[] = [
   { id: '1.18.2', type: 'release' },
   { id: '1.17.1', type: 'release' },
   { id: '1.16.5', type: 'release' },
+  { id: '1.15.2', type: 'release' },
+  { id: '1.14.4', type: 'release' },
+  { id: '1.13.2', type: 'release' },
   { id: '1.12.2', type: 'release' },
   { id: '1.8.9', type: 'release' },
   { id: '1.7.10', type: 'release' },
@@ -102,7 +111,7 @@ export function defaultLoaderVersion(loader: LoaderId, mc: string): string {
     case 'vanilla':
       return '';
     case 'fabric':
-      return '0.16.10';
+      return mc.startsWith('26') ? '0.17.2' : '0.16.10';
     case 'quilt':
       return '0.27.1';
     case 'forge':
@@ -114,7 +123,7 @@ export function defaultLoaderVersion(loader: LoaderId, mc: string): string {
 
 export function loadersForVersion(mc: string): LoaderId[] {
   const all: LoaderId[] = ['vanilla', 'fabric', 'forge', 'neoforge', 'quilt'];
-  if (mc === '1.7.10' || mc === '1.8.9' || mc === '1.12.2') {
+  if (mc === '1.7.10' || mc === '1.8.9' || mc === '1.12.2' || mc === '1.13.2') {
     return ['vanilla', 'forge'];
   }
   if (mc === '1.16.5' || mc === '1.17.1' || mc === '1.18.2') {
