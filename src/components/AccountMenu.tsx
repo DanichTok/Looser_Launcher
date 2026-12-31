@@ -104,20 +104,28 @@ export function AccountMenu() {
   const previewNick = NICK_RE.test(nick.trim()) ? nick.trim() : null;
 
   return (
-    <div className="account-wrap">
+    <div className="account-wrap sidebar-acc">
       <button
         type="button"
-        className="account-btn"
+        className="side-face-btn"
         onClick={() => (accountOpen ? closeAccount() : openAccount())}
         title={activeAccount?.username ?? t('notSignedIn')}
       >
-        <PlayerHead username={activeAccount?.username} size={32} />
+        <PlayerHead username={activeAccount?.username ?? null} size={40} />
+        {activeAccount && (
+          <span className="grow">
+            <span className="side-foot-name">{activeAccount.username}</span>
+            <span className="side-foot-sub">
+              {activeAccount.type === 'microsoft' ? t('licensed') : t('offlineBadge')}
+            </span>
+          </span>
+        )}
       </button>
 
       {accountOpen && (
         <>
           <button type="button" className="acc-backdrop" aria-label={t('close')} onClick={closeAccount} />
-          <div className="account-pop" role="dialog" aria-label={t('account')}>
+          <div className="account-pop dock-left" role="dialog" aria-label={t('account')}>
             {view === 'home' && (
               <>
                 <div className="acc-current">
