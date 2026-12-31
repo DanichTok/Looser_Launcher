@@ -210,6 +210,10 @@ a {
 .win-btns button:hover {
   background: #fff;
 }
+.win-btns .win-close:hover {
+  background: #e81123;
+  border-color: #e81123;
+}
 
 .shell-body {
   flex: 1;
