@@ -1382,23 +1382,31 @@ html[data-theme='oled'] {
 .account-wrap {
   position: relative;
   -webkit-app-region: no-drag;
-  margin-right: 4px;
+}
+.account-wrap.sidebar-acc {
+  width: 100%;
 }
 
-.account-btn {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  background: #111;
-  display: grid;
-  place-items: center;
-  transition: 0.15s ease;
+.side-face-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  color: inherit;
 }
-.account-btn:hover {
-  box-shadow: 0 0 0 2px #fff;
+.side-face-btn:hover {
+  background: #161616;
+}
+.side-face-btn .player-head,
+.side-face-btn .steve-head {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
 }
 
 .acc-backdrop {
@@ -1422,6 +1430,12 @@ html[data-theme='oled'] {
   z-index: 55;
   padding: 14px;
   animation: rise 0.18s ease;
+}
+.account-pop.dock-left {
+  top: auto;
+  right: auto;
+  left: 16px;
+  bottom: 72px;
 }
 
 .acc-current {

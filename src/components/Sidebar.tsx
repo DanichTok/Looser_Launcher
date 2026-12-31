@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { Gamepad2, Puzzle, Boxes, Settings, LogIn } from 'lucide-react';
+import { Gamepad2, Puzzle, Boxes, Settings } from 'lucide-react';
 import { useStore } from '../store';
-import { PlayerHead } from './PlayerHead';
+import { AccountMenu } from './AccountMenu';
 
 export function Sidebar() {
-  const { t, openAccount, activeAccount } = useStore();
+  const { t } = useStore();
   const items = [
     { to: '/', label: t('navGame'), icon: Gamepad2, end: true },
     { to: '/mods', label: t('navMods'), icon: Puzzle },
@@ -32,25 +32,7 @@ export function Sidebar() {
           </span>
           {t('navSettings')}
         </NavLink>
-        <button type="button" className="side-foot-btn" onClick={openAccount}>
-          <span className="side-circle head">
-            {activeAccount ? (
-              <PlayerHead username={activeAccount.username} size={28} />
-            ) : (
-              <LogIn size={16} />
-            )}
-          </span>
-          <span className="grow">
-            <span className="side-foot-name">{activeAccount?.username ?? t('enter')}</span>
-            <span className="side-foot-sub">
-              {activeAccount
-                ? activeAccount.type === 'microsoft'
-                  ? t('licensed')
-                  : t('offlineBadge')
-                : t('notSignedIn')}
-            </span>
-          </span>
-        </button>
+        <AccountMenu />
       </div>
     </aside>
   );

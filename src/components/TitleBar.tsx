@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Logo } from './Logo';
-import { AccountMenu } from './AccountMenu';
 
 export function TitleBar() {
   const [maxed, setMaxed] = useState(false);
@@ -18,7 +17,6 @@ export function TitleBar() {
       <span className="word">LOOSER</span>
       <span className="ver">0.3.0</span>
       <div className="spacer" />
-      <AccountMenu />
       <div className="win-btns">
         <button type="button" className="win-min" title="Свернуть" onClick={() => window.looser?.minimize()}>
           <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
