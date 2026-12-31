@@ -66,6 +66,10 @@ export function AccountMenu() {
   const startMicrosoft = () => {
     setMsError('');
     setView('microsoft');
+    if (window.looser?.isElectron) {
+      window.looser.openExternal(MS_AUTH_URL);
+      return;
+    }
     const w = openMicrosoftWindow();
     popupRef.current = w;
     if (!w) {
