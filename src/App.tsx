@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useStore } from './store';
 import { Logo } from './components/Logo';
@@ -12,7 +13,15 @@ import { Accounts } from './pages/Accounts';
 import { InstanceDetail } from './pages/InstanceDetail';
 
 export function App() {
-  const { hydrated, toasts, t } = useStore();
+  const { hydrated, toasts, t, settings } = useStore();
+
+  useEffect(() => {
+    let theme = settings.theme;
+    if (theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [settings.theme]);
 
   if (!hydrated) {
     return (

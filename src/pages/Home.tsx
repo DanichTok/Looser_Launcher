@@ -94,7 +94,16 @@ export function Home() {
             onClick={() => setActiveInstance(i.id)}
           >
             <div className="ic-top">
-              <div className="inst-mark">{i.name.slice(0, 1).toUpperCase()}</div>
+              <div
+                className="inst-mark"
+                style={
+                  i.iconHue != null
+                    ? { background: `hsl(${i.iconHue} 40% 18%)` }
+                    : undefined
+                }
+              >
+                {i.name.slice(0, 1).toUpperCase()}
+              </div>
               <span className="badge">{i.loader}</span>
             </div>
             <h4>{i.name}</h4>

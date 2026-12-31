@@ -20,7 +20,7 @@ import { uid } from './api/uuid';
 import { defaultLoaderVersion } from './data/versions';
 import type { LoaderId } from './types';
 
-const KEY = 'looser.v2';
+const KEY = 'looser.v3';
 let launchGen = 0;
 
 interface Persist {
@@ -38,10 +38,48 @@ const DEFAULT_SETTINGS: AppSettings = {
   language: 'ru',
   closeOnLaunch: false,
   fullscreen: false,
-  width: 1920,
-  height: 1080,
+  width: 854,
+  height: 480,
   jvmArgs: '-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions',
   curseforgeKey: '',
+  theme: 'dark',
+  syncTheme: false,
+  advancedRendering: true,
+  systemWindowFrame: false,
+  showQuickplay: true,
+  showFilesTab: true,
+  showScreenshotsTab: false,
+  showScreenshotsSidebar: true,
+  showSkinSelector: true,
+  quickInstances: 20,
+  showJumpIn: true,
+  refocusOnClose: false,
+  hideRightSidebar: false,
+  compactMode: false,
+  showPlayTime: true,
+  hideNametag: false,
+  warnUnknownPacks: true,
+  skipWarnings: false,
+  discordRpc: true,
+  telemetry: false,
+  installId: crypto.randomUUID(),
+  java25: '',
+  java21: '',
+  java17: '',
+  java8: '',
+  envVars: '',
+  preLaunchHook: '',
+  wrapperHook: '',
+  postExitHook: '',
+  syncGameSettings: true,
+  syncServers: true,
+  syncResourcePacks: false,
+  syncCommands: true,
+  syncHotbars: true,
+  keepUnusedGb: 5,
+  maxDownloads: 10,
+  maxWrites: 10,
+  sandbox: false,
 };
 
 function seedInstance(): Instance {
