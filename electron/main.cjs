@@ -82,8 +82,9 @@ ipcMain.handle('auth:microsoft', async (e) => {
   try {
     const profile = await loginMicrosoft(parent);
     return { ok: true, name: profile.name, uuid: profile.uuid };
-  } catch (err) {
-    const code = err && err.message ? err.message : 'UNKNOWN';
-    return { ok: false, error: code };
+  } catch (ex) {
+    const code = ex && ex.message ? ex.message : 'UNKNOWN';
+    const detail = ex && ex.detail ? String(ex.detail) : '';
+    return { ok: false, error: code, detail };
   }
 });
