@@ -4,7 +4,7 @@
 
 ![Looser](public/logo.png)
 
-**Скачать:** [Releases](https://github.com/DanichTok/Looser_Launcher/releases) → `Looser-Launcher-0.1.0`
+**Скачать:** [v0.1.0](https://github.com/DanichTok/Looser_Launcher/releases/tag/v0.1.0) → Source code (zip)
 
 ---
 
@@ -48,16 +48,17 @@ Vanilla · **Fabric** · **Forge** · **Quilt** · **NeoForge**
 
 ## Скачать релиз
 
-1. Открой [Releases](https://github.com/DanichTok/Looser_Launcher/releases)
-2. Скачай **Looser-Launcher-0.1.0.zip** (исходники + запуск) или **Looser-Launcher-0.1.0-web.zip** (собранный веб-клиент)
+1. Открой [Releases](https://github.com/DanichTok/Looser_Launcher/releases/tag/v0.1.0)
+2. Скачай **Source code (zip)**  
+   Прямая ссылка: https://github.com/DanichTok/Looser_Launcher/archive/refs/tags/v0.1.0.zip
 
 ### Запуск из исходников
 
 Нужны [Node.js 18+](https://nodejs.org/) и npm.
 
 ```bash
-unzip Looser-Launcher-0.1.0.zip
-cd Looser-Launcher-0.1.0
+unzip Looser_Launcher-v0.1.0.zip
+cd Looser_Launcher-v0.1.0
 npm install
 npm run dev
 ```
