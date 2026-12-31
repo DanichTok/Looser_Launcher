@@ -11,8 +11,8 @@
     "electron:dev": "concurrently -k \"vite --host 127.0.0.1 --port 5173\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 5173",
-    "dist:win": "vite build && electron-builder --win --x64",
-    "dist:dir": "vite build && electron-builder --win --x64 --dir"
+    "dist:win": "vite build && electron-builder --win --x64 --publish never",
+    "dist:dir": "vite build && electron-builder --win --x64 --dir --publish never"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
