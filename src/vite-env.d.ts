@@ -5,6 +5,7 @@ interface MsLoginResult {
   name?: string;
   uuid?: string;
   error?: string;
+  detail?: string;
 }
 
 interface LooserDesktop {

@@ -80,7 +80,8 @@ export function AccountMenu() {
     try {
       const res = await window.looser.loginMicrosoft();
       if (!res.ok || !res.name || !res.uuid) {
-        setMsError(msText(res.error || 'UNKNOWN'));
+        const base = msText(res.error || 'UNKNOWN');
+        setMsError(res.detail ? `${base} (${res.detail})` : base);
         return;
       }
       addAccount({ type: 'microsoft', username: res.name, uuid: res.uuid });
